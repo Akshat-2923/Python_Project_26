@@ -1,0 +1,89 @@
+﻿{% extends "base.html" %}
+{% block title %}What-If Simulator - AttendWise{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 style="margin-bottom:0.25rem;">What-If Simulator</h1>
+  <p class="page-subtitle">Simulate how attending or skipping a specific number of future classes affects a single subject.</p>
+</div>
+
+<div class="grid-2">
+  <!-- Form -->
+  <div class="card">
+    <div class="card-title">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="muted"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+      Configure Simulation
+    </div>
+    <form action="{{ url_for('what_if') }}" method="POST">
+      <div class="form-group">
+        <label class="form-label" for="subject">Select Subject</label>
+        <select name="subject" id="subject" class="form-control" style="cursor:pointer;">
+          {% for s in subjects %}
+            {% if s == selected_subject %}
+              <option value="{{ s }}" selected>{{ s }}</option>
+            {% else %}
+              <option value="{{ s }}">{{ s }}</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="grid-2" style="gap:1rem; margin-bottom:2rem;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="attend_n">Attend next classes</label>
+          <input type="number" name="attend_n" id="attend_n" class="form-control" value="{{ attend_n }}" min="0" max="60" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="bunk_n">Bunk next classes</label>
+          <input type="number" name="bunk_n" id="bunk_n" class="form-control" value="{{ bunk_n }}" min="0" max="60" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary w-full" style="padding:0.75rem;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.5rem;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Execute Simulation
+      </button>
+    </form>
+  </div>
+
+  <!-- Result -->
+  <div class="card">
+    <div class="card-title">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="muted"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      Simulation Outcome
+    </div>
+    {% if result %}
+      {% if result.proj_pct >= 75 %}
+        {% set result_cls = 'whatif-safe' %}
+        {% set text_cls = 'safe-text' %}
+      {% else %}
+        {% set result_cls = 'whatif-crit' %}
+        {% set text_cls = 'crit-text' %}
+      {% endif %}
+      <div class="whatif-result {{ result_cls }}" style="height:calc(100% - 3rem);">
+        <div class="whatif-label">
+          {{ result.subject }}<br/>
+          <span style="font-weight:500; color:var(--fg); margin-top:0.5rem; display:inline-block;">
+            Attending {{ result.attend_n }} and Bunking {{ result.bunk_n }} more classes
+          </span>
+        </div>
+        <div class="whatif-percent">{{ result.proj_pct }}<span style="font-size:1.5rem;">%</span></div>
+        <div class="whatif-status {{ text_cls }}">{{ result.status }}</div>
+      </div>
+    {% else %}
+      <div style="height:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--fg-dim);">
+        <p>Run a simulation to generate outcome metrics.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if chart %}
+<div class="card mt-2">
+  <div class="card-title">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="muted"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Trajectory Analysis Curve
+  </div>
+  <img src="data:image/png;base64,{{ chart }}" alt="What-if simulation chart" class="chart-img" />
+</div>
+{% endif %}
+{% endblock %}

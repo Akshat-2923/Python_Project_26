@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Forecast - AttendWise{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 style="margin-bottom:0.25rem;">Strategic Forecast Engine</h1>
+  <p class="page-subtitle">
+    Aggregate trajectory modeling over the next 30 classes. Current standing: 
+    <strong style="color:var(--fg);">{{ total_attended }}</strong> / <strong style="color:var(--fg);">{{ total_conducted }}</strong> classes attended.
+  </p>
+</div>
+
+<!-- Chart -->
+<div class="card">
+  <div class="card-title">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="muted"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    3-Trajectory Forecast Model
+  </div>
+  <img src="data:image/png;base64,{{ chart }}" alt="Attendance forecast chart" class="chart-img" style="margin-top:0.5rem;" />
+</div>
+
+<div class="grid-2 mt-2">
+  <!-- Projection Table -->
+  <div class="card">
+    <div class="card-title">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="muted"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      Key Milestone Matrix
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Future Horizon</th>
+            <th>Attend All</th>
+            <th>Bunk All</th>
+            <th>Strategic (75%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in proj_table %}
+            <tr>
+              <td style="font-weight:600; color:var(--fg);">+{{ row.classes }}</td>
+              <td class="{% if row.attend_all >= 75 %}good-pct{% else %}bad-pct{% endif %}" style="font-variant-numeric:tabular-nums;">{{ row.attend_all }}%</td>
+              <td class="{% if row.bunk_all >= 75 %}good-pct{% else %}bad-pct{% endif %}" style="font-variant-numeric:tabular-nums;">{{ row.bunk_all }}%</td>
+              <td class="{% if row.strategic >= 75 %}good-pct{% else %}bad-pct{% endif %}" style="font-variant-numeric:tabular-nums;">{{ row.strategic }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="card">
+    <div class="card-title">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="muted"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Legend & Methodology
+    </div>
+    <div style="display:flex; flex-direction:column; gap:1.25rem; margin-top:1rem;">
+      <div class="legend-item" style="align-items:flex-start;">
+        <span class="legend-dot" style="background:#22c55e; margin-top:0.3rem;"></span>
+        <div>
+          <strong style="color:var(--fg); display:block; margin-bottom:0.125rem;">Attend All (+100%)</strong>
+          <span style="line-height:1.4; display:block;">Upper bound trajectory representing 100% attendance relative to future conducted classes.</span>
+        </div>
+      </div>
+      <div class="legend-item" style="align-items:flex-start;">
+        <span class="legend-dot" style="background:#ef4444; margin-top:0.3rem;"></span>
+        <div>
+          <strong style="color:var(--fg); display:block; margin-bottom:0.125rem;">Bunk All (+0%)</strong>
+          <span style="line-height:1.4; display:block;">Lower bound trajectory representing zero attendance for all future conducted classes.</span>
+        </div>
+      </div>
+      <div class="legend-item" style="align-items:flex-start;">
+        <span class="legend-dot" style="background:#f97316; margin-top:0.3rem;"></span>
+        <div>
+          <strong style="color:var(--fg); display:block; margin-bottom:0.125rem;">Strategic Holding</strong>
+          <span style="line-height:1.4; display:block;">Algorithmic trajectory maintaining exactly 75% attendance margin by strategically dropping classes.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

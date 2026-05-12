@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AttendWise{% endblock %}</title>
+  <meta name="description" content="AttendWise - Smart attendance analytics and bunk planning system." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="navbar-brand" href="{{ url_for('home') }}">
+    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="AttendWise Logo" height="24" style="border-radius:4px;" />
+    AttendWise
+  </a>
+  <ul class="nav-links">
+    {% if session.get('attendance_json') %}
+      <li><a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">Overview</a></li>
+      <li><a href="{{ url_for('skip_planner') }}" class="{% if request.endpoint == 'skip_planner' %}active{% endif %}">Skip Planner</a></li>
+      <li><a href="{{ url_for('day_planner') }}" class="{% if request.endpoint == 'day_planner' %}active{% endif %}">Day Planner</a></li>
+      <li><a href="{{ url_for('what_if') }}" class="{% if request.endpoint == 'what_if' %}active{% endif %}">What-If</a></li>
+      <li><a href="{{ url_for('forecast') }}" class="{% if request.endpoint == 'forecast' %}active{% endif %}">Forecast</a></li>
+    {% endif %}
+  </ul>
+  <div class="nav-actions">
+    {% set grp = session.get('group') %}
+    {% if grp %}
+      <span class="group-badge">Grp {{ grp }}</span>
+    {% endif %}
+    {% if session.get('attendance_json') %}
+      <a href="{{ url_for('reset') }}" class="btn-reset">Reset</a>
+    {% endif %}
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <p>Engineered for High-Performance Academic Planning. &copy; 2026 AttendWise</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,184 +1,121 @@
-# AttendWise
+# AttendWise 🎓
 
-**AttendWise** is a smart attendance analytics and bunk-planning system built using **Streamlit**.  
-It helps students track attendance, predict risks, plan recoveries, and make informed decisions while maintaining the **75% attendance threshold**, all while respecting semester timetables and special teaching days.
-
----
-
-## 📌 Overview
-
-AttendWise analyzes attendance data against predefined semester timetables and calendars to provide:
-
-- Subject-wise attendance health
-- Smart bunk recommendations
-- Recovery planning to reach 75%
-- Forecasts for future attendance
-- Priority-based subject alerts
-
-The system supports **group-based timetables**, **special Saturday teaching days**, and handles subjects that have **not yet started**.
+**Smart Attendance Analytics & Bunk Planning System** — refactored from Streamlit to Flask.
 
 ---
 
-## ✨ Key Features
+## Academic Concepts Demonstrated
 
-- 📊 Subject-wise attendance analysis  
-- 🔥 Daily smart bunk verdict  
-- 🎯 Subject Priority Engine (Critical / Watch / Safe / Not Started)  
-- 🔮 What-If attendance simulator  
-- 📈 Attendance forecast graphs  
-- 🩺 Overall attendance health score  
-- 📅 Semester-aware recovery estimation  
-- 🟢 Graceful handling of subjects with zero classes  
-- 🗓️ Support for special Saturday teaching days  
-- 🎓 Clean onboarding setup screen using session state  
+| Concept                                                      | Location                                                                                  |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| **Basic Python** (functions, control flow, data structures)  | All modules                                                                               |
+| **File Handling** (PDF, XLSX, CSV via classed readers)       | `utils/file_handler.py`                                                                   |
+| **OOP** (classes, inheritance, encapsulation)                | All `core/` and `utils/` classes                                                          |
+| **NumPy** (7+ distinct usages)                               | `core/budget_calculator.py`, `core/forecast_engine.py`, `core/health_scorer.py`, `app.py` |
+| **Pandas** (DataFrames for all data manipulation)            | `core/attendance_analyzer.py`, `utils/attendance_parser.py`                               |
+| **Matplotlib** (4 chart types, base64 PNG delivery)          | `core/forecast_engine.py`, `core/what_if_simulator.py`, `app.py`                          |
+| **Flask** (routing, sessions, file upload, Jinja2 templates) | `app.py`, `templates/`                                                                    |
 
 ---
 
-## 🗂️ Project Structure
+## Project Structure
 
 ```
 ATTENDWISE/
-├── assets/
-│   └── logo.png
-│
+├── static/
+│   ├── css/styles.css          ← dark premium theme
+│   ├── js/main.js              ← UX enhancements
+│   └── images/logo.png
+├── templates/
+│   ├── base.html               ← shared layout + navbar
+│   ├── setup.html              ← file upload + group selection
+│   ├── home.html               ← dashboard
+│   ├── skip_planner.html       ← date-range skip impact
+│   ├── day_planner.html        ← day-by-day toggles
+│   ├── what_if.html            ← what-if simulator
+│   └── forecast.html           ← forecast chart
 ├── core/
-│   ├── attendance_logic.py
-│   ├── budget.py
-│   ├── calendar_logic.py
-│   ├── daily_verdict.py
-│   ├── forecast.py
-│   ├── health.py
-│   ├── prediction.py
-│   ├── priority.py
-│   ├── warnings.py
-│   └── what_if.py
-│
+│   ├── attendance_analyzer.py  ← AttendanceAnalyzer
+│   ├── budget_calculator.py    ← BudgetCalculator (NumPy)
+│   ├── calendar_manager.py     ← CalendarManager
+│   ├── daily_verdict.py        ← DailyVerdictEngine
+│   ├── forecast_engine.py      ← ForecastEngine (NumPy + Matplotlib)
+│   ├── health_scorer.py        ← HealthScorer (np.average)
+│   ├── priority_engine.py      ← PriorityEngine
+│   └── what_if_simulator.py    ← WhatIfSimulator (Matplotlib)
+├── utils/
+│   ├── file_handler.py         ← FileHandler + PDFHandler, ExcelHandler, CSVHandler
+│   ├── attendance_parser.py    ← AttendanceParser
+│   ├── timetable_parser.py     ← TimetableParser
+│   └── subject_map.py          ← SubjectMapper
 ├── data/
 │   ├── timetable_group_A.xlsx
 │   ├── timetable_group_B.xlsx
 │   └── saturday_teaching_days.csv
-│
-├── ui/
-│   ├── graphs.py
-│   └── timetable_ui.py
-│
-├── utils/
-│   ├── attendance_parser.py
-│   ├── file_reader.py
-│   ├── pdf_reader.py
-│   ├── subject_map.py
-│   └── timetable_parser.py
-│
-├── app.py
-├── README.md
+├── app.py                      ← Flask application (all routes)
 └── requirements.txt
 ```
 
 ---
 
-## 🛠️ Tech Stack
+## Setup & Running
 
-- Python 3.11+  
-- Streamlit  
-- Pandas  
-- NumPy  
-- OpenPyXL  
-- PyArrow  
-- PDF parsing utilities  
+### 1. Install dependencies
 
----
-
-## ⚙️ Installation & Setup
-
-### 1️⃣ Clone the repository
-```
-git clone https://github.com/your-username/AttendWise.git
-cd AttendWise
-```
-
-### 2️⃣ Install dependencies
-```
+```bash
 pip install -r requirements.txt
 ```
 
-### 3️⃣ Run the application
-```
-streamlit run app.py
-```
+### 2. Run the Flask app
 
----
-
-## 🚀 Application Flow
-
-1. User lands on a full-screen setup screen  
-2. Uploads attendance PDF  
-3. Selects academic group (A / B)  
-4. App loads corresponding timetable  
-5. Dashboard displays:
-   - Today’s Smart Bunk Plan  
-   - Subject Priority Engine  
-   - Attendance forecasts  
-   - Recovery requirements  
-   - Attendance health score  
-
----
-
-## 🎯 Subject Priority Engine
-
-Each subject is classified into:
-
-- 🚨 Critical – Immediate attendance required  
-- ⚠️ Watch – Attend carefully  
-- 😌 Safe – Bunkable  
-- 🟢 Not Started – No classes conducted yet  
-
-The engine considers:
-- Current attendance percentage  
-- Classes attended vs delivered  
-- Weekly class frequency  
-- Semester-aware recovery logic  
-- Special teaching days  
-
----
-
-## 📅 Semester Calendar Support
-
-AttendWise supports non-standard teaching days, such as Saturdays that follow weekday timetables.
-
-Calendar data is loaded from:
-```
-data/saturday_teaching_days.csv
+```bash
+python app.py
 ```
 
-These days are included when estimating recovery timelines.
+The app starts at **http://127.0.0.1:5000**.
 
 ---
 
-## ⚠️ Limitations
+## Routes
 
-- No direct ERP integration  
-- Attendance files must follow the expected format  
-- Forecasts assume consistent future attendance  
-
----
-
-## 🔮 Future Enhancements
-
-- PDF report export  
-- ERP API integration  
-- Mobile-optimized UI  
-- Auto-import semester calendars  
-- Multi-semester comparison  
+| Method   | Route           | Description                                        |
+| -------- | --------------- | -------------------------------------------------- |
+| GET      | `/`             | Setup: file upload + group selection               |
+| POST     | `/upload`       | Parse attendance, store in session                 |
+| GET      | `/home`         | Dashboard: health score, bunk plan, priority table |
+| GET/POST | `/skip-planner` | Skip date range + impact forecast                  |
+| GET/POST | `/day-planner`  | Day-by-day attend/skip/holiday simulation          |
+| GET/POST | `/what-if`      | Subject what-if simulator                          |
+| GET      | `/forecast`     | 30-class attendance forecast chart                 |
+| GET      | `/export-csv`   | Download attendance summary as CSV                 |
+| GET      | `/reset`        | Clear session, return to setup                     |
 
 ---
 
-## 👨‍💻 Author
+## Accepted File Formats
 
-**Akshat Dwivedi**
-**Akshat Nigam**
+- **PDF** — official attendance report (course code + numbers format)
+- **XLSX** — Excel export with columns: `Course Code`, `Eligible Delivered`, `Eligible Attended`, `Eligible Percentage`
 
 ---
 
-## 📄 License
+## NumPy Usage Map
 
-This project is intended for academic and educational use.
+1. `BudgetCalculator.bunk_budget()` → `np.floor(...)`
+2. `BudgetCalculator.recovery_classes()` → `np.ceil(...)`
+3. `ForecastEngine.attend_all_trajectory()` → `np.arange()` + vectorised ops
+4. `ForecastEngine.strategic_trajectory()` → `np.where()`
+5. `HealthScorer.compute_score()` → `np.average(weights=...)`
+6. `app.py` skip planner → `np.sum()`
+7. `AttendanceAnalyzer.compute_summary()` → `np.round()`
+
+---
+
+## Matplotlib Charts
+
+1. **Priority Bar Chart** — horizontal bars colour-coded by priority tier
+2. **Forecast Chart** — 3-trajectory line chart (Attend All / Bunk All / Strategic)
+3. **What-If Chart** — attend-more vs bunk-more curves
+4. **Skip Impact Chart** — current % vs after-skip % per subject
+
+All charts are generated server-side, encoded as base64 PNG, and embedded directly in HTML via `<img src="data:image/png;base64,...">`.

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Setup - AttendWise{% endblock %}
+{% block content %}
+<div class="setup-wrapper">
+  <div class="card setup-card">
+    <div class="setup-hero">
+      <div class="setup-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <h1 class="setup-title" style="margin-bottom:0.5rem; letter-spacing:-0.025em; font-size:1.5rem;">Welcome to AttendWise</h1>
+      <p class="muted" style="font-size:0.875rem;">Upload your attendance report and get intelligent insights instantly.</p>
+    </div>
+
+    <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data" class="setup-form">
+      <div class="form-group">
+        <label class="form-label" for="attendance_file">Upload Attendance Data (PDF or XLSX)</label>
+        <div class="file-drop-area">
+          <input type="file" id="attendance_file" name="attendance_file" accept=".pdf,.xlsx" class="file-input" required />
+          <div class="file-drop-inner">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="file-icon" style="color:var(--fg-muted); margin-bottom:0.75rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <p class="file-hint"><span class="file-browse">Choose a file</span> or drag and drop</p>
+            <p class="file-formats">Max file size 50 MB</p>
+          </div>
+        </div>
+        <p id="file-name-display" class="file-name-display">No file selected</p>
+      </div>
+
+      <div class="form-group" style="margin-top:2rem;">
+        <label class="form-label">Timetable Configuration</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="group" value="A" checked id="grpA" />
+            <span class="radio-box">Group A</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="group" value="B" id="grpB" />
+            <span class="radio-box">Group B</span>
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary w-full" style="margin-top:1rem; padding:0.75rem;">Continue to Dashboard</button>
+    </form>
+    
+    <div class="setup-features">
+      <div class="feature-item">Smart Bunk Planner</div>
+      <div class="feature-item">Risk Assessment</div>
+      <div class="feature-item">Predictive Models</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
